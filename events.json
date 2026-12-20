@@ -3,17 +3,22 @@
   "events": [
     {
       "id": "SOUNDEEKHAP Song Ver",
-      "title": "SOUNDEEKHAP FAVORITES",
+      "title": "SOUNDEEKHAP AWARDS NI BOS~ ANJAY",
       "subtitle": "Pilih satu favoritmu di bawah ini:",
       "accent": "#96461f",
       "candidates": [
         { "id": "c1", "name": "TYRA" },
         { "id": "c2", "name": "EXPRESS" },
-        { "id": "c3", "name": "THAIRIZM" }
+        { "id": "c3", "name": "THAIRIZM" },
+        { "id": "c3", "name": "LYKN" },
+        { "id": "c3", "name": "PERSES" },
+        { "id": "c3", "name": "BUS" },
+        { "id": "c3", "name": "ATLAS" },
+        { "id": "c3", "name": "TAYNEW JAYA JAYA JAYA" }
       ]
     },
     {
-      "id": "event-2",
+      "id": "GAUSAH DI KLIK BLM ADA APA2",
       "title": "Voting Event 2",
       "subtitle": "Siap dipakai untuk event berikutnya",
       "accent": "#5b2a86",
