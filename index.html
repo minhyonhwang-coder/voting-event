@@ -5,106 +5,96 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Voting Event</title>
   <style>
+    :root { --accent: #9e2a3b; --accent-bright: #d94a64; }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body {
-      margin: 0;
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: #141115;
-      color: #f8f4f0;
-      padding: 20px;
+      margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+      background: #141115; color: #f8f4f0; padding: 20px;
     }
     .card {
-      width: 100%;
-      max-width: 440px;
-      background: #1f1a20;
-      border: 1px solid #3a2d36;
-      border-radius: 16px;
-      padding: 28px;
-      box-shadow: 0 12px 32px rgba(0,0,0,0.4);
+      width: 100%; max-width: 460px; background: #1f1a20; border: 1px solid #3a2d36;
+      border-radius: 16px; padding: 28px; box-shadow: 0 12px 32px rgba(0,0,0,0.4);
     }
-    h1 { margin: 0 0 6px; font-size: 1.5rem; }
-    p.subtitle { margin: 0 0 22px; color: #b8adb4; font-size: 0.95rem; }
+    .top-bar { margin-bottom: 14px; }
+    select {
+      width: 100%; background: #2b232c; color: #f8f4f0; border: 1px solid #443540;
+      border-radius: 10px; padding: 8px 10px; font-size: 0.9rem;
+    }
+    h1 { margin: 0 0 6px; font-size: 1.45rem; }
+    p.subtitle { margin: 0 0 20px; color: #b8adb4; font-size: 0.95rem; }
     .option {
-      width: 100%;
-      text-align: left;
-      background: #2b232c;
-      border: 1px solid #443540;
-      color: #f8f4f0;
-      padding: 14px 16px;
-      border-radius: 12px;
-      margin-bottom: 12px;
-      cursor: pointer;
-      transition: 0.2s;
-      font-size: 1rem;
-      font-weight: 600;
+      width: 100%; text-align: left; background: #2b232c; border: 1px solid #443540;
+      color: #f8f4f0; padding: 14px 16px; border-radius: 12px; margin-bottom: 12px;
+      cursor: pointer; transition: 0.2s; font-size: 1rem; font-weight: 600;
     }
-    .option:hover { border-color: #9e2a3b; background: #362730; }
-    .option.selected { border-color: #d94a64; background: #4a1f2d; }
-    .bar-wrap {
-      margin-top: 8px;
-      height: 6px;
-      background: #141115;
-      border-radius: 99px;
-      overflow: hidden;
-      display: none;
-    }
-    .bar { height: 100%; background: #d94a64; width: 0%; transition: width 0.4s ease; }
-    .meta {
-      display: none;
-      justify-content: space-between;
-      font-size: 0.82rem;
-      color: #c9bfc5;
-      margin-top: 4px;
-      font-weight: 400;
-    }
-    .status {
-      margin-top: 16px;
-      font-size: 0.9rem;
-      color: #e8b4bc;
-      text-align: center;
-      min-height: 1.2em;
-    }
+    .option:hover { border-color: var(--accent); background: #362730; }
+    .option.selected { border-color: var(--accent-bright); background: #4a1f2d; }
+    .bar-wrap { margin-top: 8px; height: 6px; background: #141115; border-radius: 99px; overflow: hidden; display: none; }
+    .bar { height: 100%; background: var(--accent-bright); width: 0%; transition: width 0.4s ease; }
+    .meta { display: none; justify-content: space-between; font-size: 0.82rem; color: #c9bfc5; margin-top: 4px; font-weight: 400; }
+    .status { margin-top: 14px; font-size: 0.9rem; color: #e8b4bc; text-align: center; min-height: 1.2em; }
     .reset {
-      display: block;
-      margin: 10px auto 0;
-      background: none;
-      border: none;
-      color: #9e9199;
-      font-size: 0.8rem;
-      cursor: pointer;
-      text-decoration: underline;
+      display: block; margin: 10px auto 0; background: none; border: none;
+      color: #9e9199; font-size: 0.8rem; cursor: pointer; text-decoration: underline;
     }
   </style>
 </head>
 <body>
   <div class="card">
-    <h1>Voting Event</h1>
-    <p class="subtitle">Pilih satu favoritmu di bawah ini:</p>
-
+    <div class="top-bar">
+      <select id="eventSwitcher" aria-label="Pilih Event"></select>
+    </div>
+    <h1 id="title">Memuat...</h1>
+    <p class="subtitle" id="subtitle"></p>
     <div id="options"></div>
     <div class="status" id="status"></div>
-    <button class="reset" onclick="resetVote()">Reset tampilan (tes)</button>
+    <button class="reset" onclick="resetVote()">Reset tampilan event ini (tes)</button>
   </div>
 
   <script>
-    const candidates = [
-      { id: "k1", name: "Pilihan 1 — Nama Kandidat A" },
-      { id: "k2", name: "Pilihan 2 — Nama Kandidat B" },
-      { id: "k3", name: "Pilihan 3 — Nama Kandidat C" }
-    ];
+    let config = null;
+    let currentEvent = null;
 
-    let votes = JSON.parse(localStorage.getItem("demoVotes")) || { k1: 0, k2: 0, k3: 0 };
-    let userChoice = localStorage.getItem("userChoice") || null;
+    function voteKey(id) { return `votes_${id}`; }
+    function choiceKey(id) { return `choice_${id}`; }
+
+    async function init() {
+      const res = await fetch(`./events.json?v=${Date.now()}`);
+      config = await res.json();
+
+      const params = new URLSearchParams(location.search);
+      const fromUrl = params.get("event");
+      currentEvent = config.events.find(e => e.id === fromUrl)
+        || config.events.find(e => e.id === config.activeEventId)
+        || config.events[0];
+
+      const switcher = document.getElementById("eventSwitcher");
+      switcher.innerHTML = config.events.map(e =>
+        `<option value="${e.id}" ${e.id === currentEvent.id ? "selected" : ""}>${e.title}</option>`
+      ).join("");
+      switcher.onchange = () => {
+        currentEvent = config.events.find(e => e.id === switcher.value);
+        render();
+      };
+
+      render();
+    }
 
     function render() {
+      if (!currentEvent) return;
+      document.title = currentEvent.title;
+      document.documentElement.style.setProperty("--accent", currentEvent.accent || "#9e2a3b");
+      document.getElementById("title").textContent = currentEvent.title;
+      document.getElementById("subtitle").textContent = currentEvent.subtitle || "";
+
+      const votes = JSON.parse(localStorage.getItem(voteKey(currentEvent.id))) || {};
+      const userChoice = localStorage.getItem(choiceKey(currentEvent.id)) || null;
+      const total = currentEvent.candidates.reduce((sum, c) => sum + (votes[c.id] || 0), 0);
+
       const container = document.getElementById("options");
-      const total = Object.values(votes).reduce((a, b) => a + b, 0);
       container.innerHTML = "";
 
-      candidates.forEach(c => {
+      currentEvent.candidates.forEach(c => {
         const count = votes[c.id] || 0;
         const pct = total > 0 ? Math.round((count / total) * 100) : 0;
         const btn = document.createElement("button");
@@ -124,28 +114,30 @@
       });
 
       document.getElementById("status").textContent = userChoice
-        ? "Makasih! Suaramu sudah tercatat."
+        ? "Makasih! Suaramu sudah tercatat untuk event ini."
         : "";
     }
 
-    function vote(id) {
-      if (userChoice) return;
-      votes[id] = (votes[id] || 0) + 1;
-      userChoice = id;
-      localStorage.setItem("demoVotes", JSON.stringify(votes));
-      localStorage.setItem("userChoice", id);
+    function vote(candidateId) {
+      const choiceK = choiceKey(currentEvent.id);
+      if (localStorage.getItem(choiceK)) return;
+
+      const voteK = voteKey(currentEvent.id);
+      const votes = JSON.parse(localStorage.getItem(voteK)) || {};
+      votes[candidateId] = (votes[candidateId] || 0) + 1;
+
+      localStorage.setItem(voteK, JSON.stringify(votes));
+      localStorage.setItem(choiceK, candidateId);
       render();
     }
 
     function resetVote() {
-      localStorage.removeItem("demoVotes");
-      localStorage.removeItem("userChoice");
-      votes = { k1: 0, k2: 0, k3: 0 };
-      userChoice = null;
+      localStorage.removeItem(voteKey(currentEvent.id));
+      localStorage.removeItem(choiceKey(currentEvent.id));
       render();
     }
 
-    render();
+    init();
   </script>
 </body>
 </html>
