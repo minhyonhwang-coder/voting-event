@@ -1,0 +1,26 @@
+{
+  "activeEventId": "event-1",
+  "events": [
+    {
+      "id": "event-1",
+      "title": "Voting Event 1",
+      "subtitle": "Pilih satu favoritmu di bawah ini:",
+      "accent": "#9e2a3b",
+      "candidates": [
+        { "id": "c1", "name": "Kandidat 1" },
+        { "id": "c2", "name": "Kandidat 2" },
+        { "id": "c3", "name": "Kandidat 3" }
+      ]
+    },
+    {
+      "id": "event-2",
+      "title": "Voting Event 2",
+      "subtitle": "Siap dipakai untuk event berikutnya",
+      "accent": "#5b2a86",
+      "candidates": [
+        { "id": "a1", "name": "Opsi A" },
+        { "id": "a2", "name": "Opsi B" }
+      ]
+    }
+  ]
+}
