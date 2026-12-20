@@ -1,15 +1,15 @@
 {
-  "activeEventId": "event-1",
+  "activeEventId": "SOUNDEEKHAP Song Ver",
   "events": [
     {
-      "id": "event-1",
-      "title": "Voting Event 1",
+      "id": "SOUNDEEKHAP Song Ver",
+      "title": "SOUNDEEKHAP IS BACK!",
       "subtitle": "Pilih satu favoritmu di bawah ini:",
-      "accent": "#9e2a3b",
+      "accent": "#96461f",
       "candidates": [
-        { "id": "c1", "name": "Kandidat 1" },
-        { "id": "c2", "name": "Kandidat 2" },
-        { "id": "c3", "name": "Kandidat 3" }
+        { "id": "c1", "name": "TYRA" },
+        { "id": "c2", "name": "EXPRESS" },
+        { "id": "c3", "name": "THAIRIZM" }
       ]
     },
     {
