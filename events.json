@@ -1,20 +1,17 @@
 {
-  "activeEventId": "SOUNDEEKHAP Song Ver",
+  "activeEventId": "DANCE COVER COMPETITION FAVORITE",
   "events": [
     {
-      "id": "SOUNDEEKHAP Song Ver",
-      "title": "SOUNDEEKHAP AWARDS NI BOS~ ANJAY",
+      "id": "DANCE COVER COMPETITION FAVORITE",
+      "title": "NYE PLAZA AMBARRUKMO FAVORITE",
       "subtitle": "Pilih satu favoritmu di bawah ini:",
       "accent": "#96461f",
       "candidates": [
-        { "id": "c1", "name": "TYRA" },
-        { "id": "c2", "name": "EXPRESS" },
-        { "id": "c3", "name": "THAIRIZM" },
-        { "id": "c3", "name": "LYKN" },
-        { "id": "c3", "name": "PERSES" },
-        { "id": "c3", "name": "BUS" },
-        { "id": "c3", "name": "ATLAS" },
-        { "id": "c3", "name": "TAYNEW JAYA JAYA JAYA" }
+        { "id": "c1", "name": "SUNKISS" },
+        { "id": "c2", "name": "AERIS" },
+        { "id": "c3", "name": "SECRET GROOVE" },
+        { "id": "c4", "name": "LITTLE BEAST" },
+        { "id": "c5", "name": "GROOVY MOOVY" }
       ]
     }
   ]
