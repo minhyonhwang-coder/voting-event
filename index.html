@@ -185,19 +185,7 @@ async function vote(candidate) {
   document.cookie = `${choiceK}=1; max-age=31536000; path=/; SameSite=Lax`;
   render();
 }
-    function choiceKey(id) { return `choice_${id}`; }
-
-    async function fetchRemoteSummary(eventId) {
-      if (!SHEET_WEBAPP_URL) return null;
-      try {
-        const res = await fetch(`${SHEET_WEBAPP_URL}?event=${encodeURIComponent(eventId)}&t=${Date.now()}`);
-        const data = await res.json();
-        return data && data.ok ? data : null;
-      } catch (_) {
-        return null;
-      }
-    }
-
+    
     async function init() {
       const res = await fetch(`./events.json?v=${Date.now()}`);
       config = await res.json();
