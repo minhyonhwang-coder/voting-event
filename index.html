@@ -48,7 +48,6 @@
     <p class="subtitle" id="subtitle"></p>
     <div id="options"></div>
     <div class="status" id="status"></div>
-    <button class="reset" onclick="resetVote()">Reset tampilan event ini (tes)</button>
   </div>
 
   <script>
@@ -59,7 +58,133 @@
     let currentEvent = null;
     let remoteSummary = null;
 
-    function voteKey(id) { return `votes_${id}`; }
+    function getVoterId() {
+  const cookieMatch = document.cookie.match(/(?:^|;\s*)voter_id=([^;]+)/);
+  let id = localStorage.getItem("voter_id") || (cookieMatch ? cookieMatch[1] : "");
+  if (!id) {
+    id = (crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`);
+  }
+  localStorage.setItem("voter_id", id);
+  document.cookie = `voter_id=${id}; max-age=31536000; path=/; SameSite=Lax`;
+  return id;
+}
+
+function choiceKey(eventId) {
+  return `voted_${eventId}`;
+}
+
+async function fetchRemoteSummary(eventId) {
+  if (!SHEET_WEBAPP_URL) return null;
+  try {
+    const res = await fetch(`${SHEET_WEBAPP_URL}?event=${encodeURIComponent(eventId)}&t=${Date.now()}`);
+    const data = await res.json();
+    return data && data.ok ? data : null;
+  } catch (_) {
+    return null;
+  }
+}
+
+async function init() {
+  const res = await fetch(`./events.json?v=${Date.now()}`);
+  config = await res.json();
+
+  const params = new URLSearchParams(location.search);
+  const fromUrl = params.get("event");
+  currentEvent = config.events.find(e => e.id === fromUrl)
+    || config.events.find(e => e.id === config.activeEventId)
+    || config.events[0];
+
+  const switcher = document.getElementById("eventSwitcher");
+  switcher.innerHTML = config.events.map(e =>
+    `<option value="${e.id}" ${e.id === currentEvent.id ? "selected" : ""}>${e.title}</option>`
+  ).join("");
+  switcher.onchange = async () => {
+    currentEvent = config.events.find(e => e.id === switcher.value);
+    remoteSummary = await fetchRemoteSummary(currentEvent.id);
+    render();
+  };
+
+  remoteSummary = await fetchRemoteSummary(currentEvent.id);
+  render();
+}
+
+function render() {
+  if (!currentEvent) return;
+  document.title = currentEvent.title;
+  document.documentElement.style.setProperty("--accent", currentEvent.accent || "#9e2a3b");
+  document.getElementById("title").textContent = currentEvent.title;
+  document.getElementById("subtitle").textContent = currentEvent.subtitle || "";
+
+  const choiceK = choiceKey(currentEvent.id);
+  const cookieVoted = document.cookie.includes(`${choiceK}=1`);
+  const userChoice = localStorage.getItem(choiceK) || (cookieVoted ? "voted" : null);
+  const useRemote = Boolean(SHEET_WEBAPP_URL && remoteSummary);
+
+  const votes = useRemote ? remoteSummary.counts : {};
+  const total = useRemote ? remoteSummary.total : 0;
+
+  const container = document.getElementById("options");
+  container.innerHTML = "";
+
+  currentEvent.candidates.forEach(c => {
+    const count = votes[c.id] || 0;
+    const pct = total > 0 ? Math.round((count / total) * 100) : 0;
+    const btn = document.createElement("button");
+    btn.className = "option" + (localStorage.getItem(choiceK) === c.id ? " selected" : "");
+    btn.disabled = Boolean(userChoice);
+    btn.innerHTML = `
+      <div>${c.name}</div>
+      <div class="bar-wrap" style="display:${userChoice ? "block" : "none"}">
+        <div class="bar" style="width:${pct}%"></div>
+      </div>
+      <div class="meta" style="display:${userChoice ? "flex" : "none"}">
+        <span>${count} suara</span>
+        <span>${pct}%</span>
+      </div>
+    `;
+    btn.onclick = () => vote(c);
+    container.appendChild(btn);
+  });
+
+  document.getElementById("status").textContent = userChoice
+    ? (useRemote ? "Makasih! Suaramu sudah masuk ke rekap Sheets." : "Kamu sudah vote untuk event ini.")
+    : "";
+}
+
+async function vote(candidate) {
+  const eventId = currentEvent.id;
+  const choiceK = choiceKey(eventId);
+  const voterId = getVoterId();
+
+  if (localStorage.getItem(choiceK) || document.cookie.includes(`${choiceK}=1`)) {
+    document.getElementById("status").textContent = "Kamu sudah vote untuk event ini.";
+    return;
+  }
+
+  document.getElementById("status").textContent = "Mengirim suara...";
+
+  if (SHEET_WEBAPP_URL) {
+    try {
+      await fetch(SHEET_WEBAPP_URL, {
+        method: "POST",
+        mode: "no-cors",
+        body: JSON.stringify({
+          eventId,
+          eventTitle: currentEvent.title,
+          candidateId: candidate.id,
+          candidateName: candidate.name,
+          voterId
+        })
+      });
+    } catch (_) {}
+    await new Promise(r => setTimeout(r, 800));
+    remoteSummary = await fetchRemoteSummary(eventId);
+  }
+
+  localStorage.setItem(choiceK, candidate.id);
+  document.cookie = `${choiceK}=1; max-age=31536000; path=/; SameSite=Lax`;
+  render();
+}
     function choiceKey(id) { return `choice_${id}`; }
 
     async function fetchRemoteSummary(eventId) {
