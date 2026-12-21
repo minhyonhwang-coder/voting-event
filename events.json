@@ -16,16 +16,6 @@
         { "id": "c3", "name": "ATLAS" },
         { "id": "c3", "name": "TAYNEW JAYA JAYA JAYA" }
       ]
-    },
-    {
-      "id": "GAUSAH DI KLIK BLM ADA APA2",
-      "title": "Voting Event 2",
-      "subtitle": "Siap dipakai untuk event berikutnya",
-      "accent": "#5b2a86",
-      "candidates": [
-        { "id": "a1", "name": "Opsi A" },
-        { "id": "a2", "name": "Opsi B" }
-      ]
     }
   ]
 }
