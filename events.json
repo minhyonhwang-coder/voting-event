@@ -4,9 +4,11 @@
     {
       "id": "2026-2027 NEW YEAR EVE CELEBRATION DCC FAVORITE",
       "title": "NYE PLAZA AMBARRUKMO FAVORITE",
-      "subtitle": "Pilih satu favoritmu di bawah ini:",
+      "subtitle": "Pilih satu tim favoritmu di bawah ini:",
       "accent": "#96461f",
       "candidates": [
+         { "id": "c7", "name": "TnL" },
+        { "id": "c8", "name": "BABY BOSS" },
         { "id": "c1", "name": "SUNKISS" },
         { "id": "c2", "name": "AERIS" },
         { "id": "c3", "name": "SECRET GROOVE" },
