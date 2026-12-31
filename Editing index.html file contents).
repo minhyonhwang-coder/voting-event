@@ -153,9 +153,9 @@ document.getElementById("status").textContent = VOTING_CLOSED
     container.appendChild(btn);
   });
 
-  document.getElementById("status").textContent = VOTING_CLOSED
-    ? (useRemote ? "Makasih!" : "Kamu sudah vote untuk event ini!")
-    : "";
+document.getElementById("status").textContent = VOTING_CLOSED
+  ? "Voting sudah ditutup! Terimakasih sudah vote, See You Tahun Depan! salam sayang, Hompimpa."
+  : "";
 }
 
     async function vote(candidate) {
