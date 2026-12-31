@@ -53,6 +53,7 @@
   <script>
     // Tempel Web App URL dari Google Apps Script di antara tanda kutip ini
     const SHEET_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbzsrVSPKq0AEcNQqKEZrbz-PC3m0JPmgTuYYubSl1Tcj_Z81-EDbpgLN2zDLdg-7BInmw/exec";
+    const VOTING_CLOSED = true; // ubah ke false kalau dibuka lagi
 
     let config = null;
     let currentEvent = null;
@@ -131,7 +132,13 @@ function render() {
     const pct = total > 0 ? Math.round((count / total) * 100) : 0;
     const btn = document.createElement("button");
     btn.className = "option" + (localStorage.getItem(choiceK) === c.id ? " selected" : "");
-    btn.disabled = Boolean(userChoice);
+    btn.disabled = Boolean(userChoice) || VOTING_CLOSED;
+
+document.getElementById("status").textContent = VOTING_CLOSED
+  ? "Voting sudah ditutup! Terimakasih sudah vote, See You Tahun Depan! salam sayang, Hompimpa."
+  : userChoice
+    ? (useRemote ? "Makasih! Suaramu sudah masuk ke rekap Sheets." : "Kamu sudah vote untuk event ini.")
+    : "";
     btn.innerHTML = `
       <div>${c.name}</div>
       <div class="bar-wrap" style="display:${userChoice ? "block" : "none"}">
@@ -146,12 +153,17 @@ function render() {
     container.appendChild(btn);
   });
 
-  document.getElementById("status").textContent = userChoice
-    ? (useRemote ? "Makasih! Suaramu sudah masuk ke rekap Sheets." : "Kamu sudah vote untuk event ini.")
+  document.getElementById("status").textContent = VOTING_CLOSED
+    ? (useRemote ? "Makasih!" : "Kamu sudah vote untuk event ini!")
     : "";
 }
 
-async function vote(candidate) {
+    async function vote(candidate) {
+  if (VOTING_CLOSED) {
+    document.getElementById("status").textContent = "Voting sudah ditutup! Terimakasih sudah vote, See You Tahun Depan! salam sayang, Hompimpa.";
+    return;
+  }
+
   const eventId = currentEvent.id;
   const choiceK = choiceKey(eventId);
   const voterId = getVoterId();
